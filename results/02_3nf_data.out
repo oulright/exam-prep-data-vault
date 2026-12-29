@@ -1,0 +1,16 @@
+    table_name    | rows 
+------------------+------
+ consultation     |    5
+ discipline       |    2
+ exam             |    3
+ exam_result      |    4
+ plan_item        |   37
+ prep_task        |   20
+ preparation_plan |    7
+ student          |    6
+ study_group      |    2
+ task_attempt     |   11
+ teacher          |    4
+ topic            |   10
+(12 rows)
+

@@ -1,0 +1,36 @@
+            dv_object            | rows 
+---------------------------------+------
+ hub_attempt                     |   11
+ hub_consultation                |    5
+ hub_discipline                  |    2
+ hub_exam                        |    3
+ hub_exam_result                 |    4
+ hub_plan                        |    7
+ hub_student                     |    6
+ hub_study_group                 |    2
+ hub_task                        |   20
+ hub_teacher                     |    4
+ hub_topic                       |   10
+ link_attempt_student_task       |   11
+ link_consultation_teacher_topic |    5
+ link_exam_discipline_teacher    |    3
+ link_plan_student_exam          |    7
+ link_plan_task                  |   37
+ link_result_student_exam        |    4
+ link_student_group              |    6
+ link_task_topic                 |   20
+ link_topic_discipline           |   10
+ sat_attempt                     |   11
+ sat_consultation                |    5
+ sat_discipline                  |    2
+ sat_exam                        |    3
+ sat_exam_result                 |    4
+ sat_plan                        |    7
+ sat_plan_task                   |   37
+ sat_student                     |    6
+ sat_study_group                 |    2
+ sat_task                        |   20
+ sat_teacher                     |    4
+ sat_topic                       |   10
+(32 rows)
+

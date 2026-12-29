@@ -1,0 +1,107 @@
+=== 1. Структура 3NF: таблицы, первичные ключи, число атрибутов ===
+    table_name    | columns_count 
+------------------+---------------
+ consultation     |             7
+ discipline       |             5
+ exam             |             8
+ exam_result      |             7
+ plan_item        |             7
+ prep_task        |             8
+ preparation_plan |             7
+ student          |             7
+ study_group      |             5
+ task_attempt     |             8
+ teacher          |             9
+ topic            |             7
+(12 rows)
+
+=== 2. Внешние ключи 3NF ===
+             conname              |   child_table    |                                                     definition                                                     
+----------------------------------+------------------+--------------------------------------------------------------------------------------------------------------------
+ consultation_teacher_no_fkey     | consultation     | FOREIGN KEY (teacher_no) REFERENCES exam_3nf.teacher(teacher_no) ON UPDATE CASCADE ON DELETE RESTRICT
+ consultation_topic_code_fkey     | consultation     | FOREIGN KEY (topic_code) REFERENCES exam_3nf.topic(topic_code) ON UPDATE CASCADE ON DELETE CASCADE
+ exam_discipline_code_fkey        | exam             | FOREIGN KEY (discipline_code) REFERENCES exam_3nf.discipline(discipline_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ exam_teacher_no_fkey             | exam             | FOREIGN KEY (teacher_no) REFERENCES exam_3nf.teacher(teacher_no) ON UPDATE CASCADE ON DELETE RESTRICT
+ exam_result_exam_code_fkey       | exam_result      | FOREIGN KEY (exam_code) REFERENCES exam_3nf.exam(exam_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ exam_result_student_no_fkey      | exam_result      | FOREIGN KEY (student_no) REFERENCES exam_3nf.student(student_no) ON UPDATE CASCADE ON DELETE CASCADE
+ plan_item_plan_no_fkey           | plan_item        | FOREIGN KEY (plan_no) REFERENCES exam_3nf.preparation_plan(plan_no) ON UPDATE CASCADE ON DELETE CASCADE
+ plan_item_task_code_fkey         | plan_item        | FOREIGN KEY (task_code) REFERENCES exam_3nf.prep_task(task_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ prep_task_topic_code_fkey        | prep_task        | FOREIGN KEY (topic_code) REFERENCES exam_3nf.topic(topic_code) ON UPDATE CASCADE ON DELETE CASCADE
+ preparation_plan_exam_code_fkey  | preparation_plan | FOREIGN KEY (exam_code) REFERENCES exam_3nf.exam(exam_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ preparation_plan_student_no_fkey | preparation_plan | FOREIGN KEY (student_no) REFERENCES exam_3nf.student(student_no) ON UPDATE CASCADE ON DELETE CASCADE
+ student_group_code_fkey          | student          | FOREIGN KEY (group_code) REFERENCES exam_3nf.study_group(group_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ task_attempt_student_no_fkey     | task_attempt     | FOREIGN KEY (student_no) REFERENCES exam_3nf.student(student_no) ON UPDATE CASCADE ON DELETE CASCADE
+ task_attempt_task_code_fkey      | task_attempt     | FOREIGN KEY (task_code) REFERENCES exam_3nf.prep_task(task_code) ON UPDATE CASCADE ON DELETE RESTRICT
+ topic_discipline_code_fkey       | topic            | FOREIGN KEY (discipline_code) REFERENCES exam_3nf.discipline(discipline_code) ON UPDATE CASCADE ON DELETE CASCADE
+(15 rows)
+
+=== 3. Прогресс выполнения планов подготовки ===
+   plan_no    |        student_fio         |    discipline_title     | target_grade | planned_items | completed_items | completion_percent 
+--------------+----------------------------+-------------------------+--------------+---------------+-----------------+--------------------
+ PL-2026-0001 | Иванов Алексей Дмитриевич  | Базы данных             |            5 |             5 |               4 |               80.0
+ PL-2026-0002 | Петрова Мария Сергеевна    | Базы данных             |            5 |             5 |               3 |               60.0
+ PL-2026-0003 | Иванов Алексей Дмитриевич  | Хранилища данных и OLAP |            5 |             6 |               3 |               50.0
+ PL-2026-0004 | Кузнецова Анна Ильинична   | Хранилища данных и OLAP |            5 |             6 |               4 |               66.7
+ PL-2026-0005 | Соколов Дмитрий Андреевич  | Базы данных             |            5 |             6 |               3 |               50.0
+ PL-2026-0006 | Смирнов Павел Олегович     | Хранилища данных и OLAP |            5 |             3 |               0 |                0.0
+ PL-2026-0007 | Волкова Елизавета Павловна | Базы данных             |            5 |             6 |               4 |               66.7
+(7 rows)
+
+=== 4. Проверка нормализации: транзитивных зависимостей нет, пример декомпозиции ===
+ student_no | last_name | first_name | group_code |              faculty               |                  specialty                   
+------------+-----------+------------+------------+------------------------------------+----------------------------------------------
+ S-2021-001 | Иванов    | Алексей    | ПИ-21-1    | Институт информационных технологий | 09.03.04 Программная инженерия
+ S-2021-002 | Петрова   | Мария      | ПИ-21-1    | Институт информационных технологий | 09.03.04 Программная инженерия
+ S-2021-003 | Соколов   | Дмитрий    | ПИ-21-1    | Институт информационных технологий | 09.03.04 Программная инженерия
+ S-2022-001 | Кузнецова | Анна       | ИС-22-1    | Институт информационных технологий | 09.03.02 Информационные системы и технологии
+ S-2022-002 | Смирнов   | Павел      | ИС-22-1    | Институт информационных технологий | 09.03.02 Информационные системы и технологии
+ S-2022-003 | Волкова   | Елизавета  | ИС-22-1    | Институт информационных технологий | 09.03.02 Информационные системы и технологии
+(6 rows)
+
+=== 5. Состав Data Vault по типам объектов ===
+ object_type | objects | rows 
+-------------+---------+------
+ Hubs        |      11 |    0
+ Links       |       9 |  103
+ Satellites  |      12 |    0
+(3 rows)
+
+=== 6. Проверка ссылочной целостности Data Vault: все связи разрешаются в хабы ===
+       check_name       | total | broken 
+------------------------+-------+--------
+ link_plan_task -> hubs |    37 |      0
+(1 row)
+
+=== 7. История загрузки спутника (record_source, load_date) ===
+ hub_student_id |           load_date           |  record_source   | last_name | first_name | status 
+----------------+-------------------------------+------------------+-----------+------------+--------
+              1 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Иванов    | Алексей    | учится
+              2 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Петрова   | Мария      | учится
+              3 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Соколов   | Дмитрий    | учится
+              4 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Кузнецова | Анна       | учится
+              5 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Смирнов   | Павел      | учится
+              6 | 2026-12-29 19:22:45.938112+03 | exam_3nf.student | Волкова   | Елизавета  | учится
+(6 rows)
+
+=== 8. Пример восстановления витрины из Data Vault ===
+   plan_no    | student_no |    student     | discipline_code |   exam_code    | target_grade | plan_status |  item_no  |  item_status  
+--------------+------------+----------------+-----------------+----------------+--------------+-------------+-----------+---------------
+ PL-2026-0001 | S-2021-001 | Иванов Алексей | DB              | EX-DB-2027-01  |            5 | активен     | PI-000001 | выполнено
+ PL-2026-0001 | S-2021-001 | Иванов Алексей | DB              | EX-DB-2027-01  |            5 | активен     | PI-000002 | выполнено
+ PL-2026-0001 | S-2021-001 | Иванов Алексей | DB              | EX-DB-2027-01  |            5 | активен     | PI-000003 | выполнено
+ PL-2026-0001 | S-2021-001 | Иванов Алексей | DB              | EX-DB-2027-01  |            5 | активен     | PI-000004 | выполнено
+ PL-2026-0001 | S-2021-001 | Иванов Алексей | DB              | EX-DB-2027-01  |            5 | активен     | PI-000005 | запланировано
+ PL-2026-0002 | S-2021-002 | Петрова Мария  | DB              | EX-DB-2027-01  |            5 | активен     | PI-000006 | выполнено
+ PL-2026-0002 | S-2021-002 | Петрова Мария  | DB              | EX-DB-2027-01  |            5 | активен     | PI-000007 | выполнено
+ PL-2026-0002 | S-2021-002 | Петрова Мария  | DB              | EX-DB-2027-01  |            5 | активен     | PI-000008 | выполнено
+ PL-2026-0002 | S-2021-002 | Петрова Мария  | DB              | EX-DB-2027-01  |            5 | активен     | PI-000009 | перенесено
+ PL-2026-0002 | S-2021-002 | Петрова Мария  | DB              | EX-DB-2027-01  |            5 | активен     | PI-000010 | запланировано
+ PL-2026-0003 | S-2021-001 | Иванов Алексей | DWH             | EX-DWH-2027-01 |            5 | активен     | PI-000011 | выполнено
+ PL-2026-0003 | S-2021-001 | Иванов Алексей | DWH             | EX-DWH-2027-01 |            5 | активен     | PI-000012 | выполнено
+ PL-2026-0003 | S-2021-001 | Иванов Алексей | DWH             | EX-DWH-2027-01 |            5 | активен     | PI-000013 | выполнено
+ PL-2026-0003 | S-2021-001 | Иванов Алексей | DWH             | EX-DWH-2027-01 |            5 | активен     | PI-000014 | запланировано
+ PL-2026-0003 | S-2021-001 | Иванов Алексей | DWH             | EX-DWH-2027-01 |            5 | активен     | PI-000015 | запланировано
+(15 rows)
+
+=== 9. Проверка ограничений: попытка выставить балл больше максимума должна упасть ===
+DO

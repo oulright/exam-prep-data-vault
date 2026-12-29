@@ -1,0 +1,1 @@
+psql:/home/oulright/hw-tools/work/lab2/sql/05_checks.sql:75: NOTICE:  OK: попытка с баллом 999 отклонена триггером
